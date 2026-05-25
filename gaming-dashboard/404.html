@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>404 — Gaming Stackly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #E50914;
+      --red-dark: #b01010;
+      --purple: #a855f7;
+      --bg: #0B0C10;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg);
+      color: #f0f0f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Background glows */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+    body::before {
+      top: 20%; left: 10%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(229,9,20,0.18), transparent 70%);
+    }
+    body::after {
+      bottom: 20%; right: 10%;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(168,85,247,0.12), transparent 70%);
+    }
+
+    /* Scan-lines */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px,
+        transparent 1px, transparent 40px
+      );
+    }
+
+    .container {
+      position: relative;
+      text-align: center;
+      padding: 24px;
+      max-width: 560px;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .logo-box {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      box-shadow: 0 0 24px rgba(229,9,20,0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900; font-size: 14px; color: #fff;
+    }
+    .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700; font-size: 16px;
+      text-align: left; line-height: 1.2;
+    }
+    .logo-text span { color: var(--red); }
+
+    .giant-404 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(90px, 22vw, 170px);
+      line-height: 1;
+      color: var(--red);
+      opacity: 0.13;
+      user-select: none;
+      letter-spacing: -4px;
+      position: relative;
+    }
+
+    .overlay-content {
+      margin-top: -4.5rem;
+      margin-bottom: 28px;
+    }
+
+    .icon-wrap {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      box-shadow: 0 0 28px rgba(229,9,20,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin: 0 auto 16px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(18px, 4vw, 28px);
+      color: #fff;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.42);
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-outline {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.75);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    .btn-red {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      box-shadow: 0 4px 20px rgba(229,9,20,0.42);
+      color: #fff;
+    }
+    .btn-red:hover { box-shadow: 0 6px 28px rgba(229,9,20,0.68); transform: translateY(-1px); }
+
+    .suggest-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .suggest-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.25);
+    }
+    .suggest-link {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(229,9,20,0.1);
+      border: 1px solid rgba(229,9,20,0.22);
+      color: var(--red);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .suggest-link:hover { background: rgba(229,9,20,0.2); }
+
+    .footer {
+      margin-top: 48px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.12);
+    }
+
+    @media (max-width: 480px) {
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+
+  <div class="container">
+    <!-- Logo -->
+    <div class="logo">
+      <div class="logo-box">GS</div>
+      <div class="logo-text">Gaming<br/><span>Stackly</span></div>
+    </div>
+
+    <!-- Giant 404 -->
+    <div class="giant-404">404</div>
+
+    <!-- Overlay content -->
+    <div class="overlay-content">
+      <div class="icon-wrap">⚡</div>
+      <h1>PAGE NOT FOUND</h1>
+      <p>
+        The page you're looking for doesn't exist or has been removed.<br/>
+        Head back to your dashboard and keep gaming.
+      </p>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="history.back()">← Go Back</button>
+        <a class="btn btn-red" href="/login">🏠 Return Home</a>
+      </div>
+
+      <div class="suggest-row">
+        <span class="suggest-label">Try:</span>
+        <a class="suggest-link" href="/player">Player Dashboard</a>
+        <a class="suggest-link" href="/team">Team Dashboard</a>
+        <a class="suggest-link" href="/admin">Admin Dashboard</a>
+      </div>
+    </div>
+
+    <div class="footer">GAMING STACKLY · ERROR 404 · PAGE NOT FOUND</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,423 @@
+/* ============================================================
+   HealHope Foundation — Main JavaScript
+   ============================================================ */
+
+'use strict';
+
+// ── Page Loader ──────────────────────────────────────────────
+window.addEventListener('load', () => {
+  const loader = document.getElementById('pageLoader');
+  if (loader) {
+    setTimeout(() => {
+      loader.classList.add('hide');
+      setTimeout(() => loader.remove(), 500);
+    }, 900);
+  }
+});
+
+// ── Theme Toggle (Dark / Light) ──────────────────────────────
+function initTheme() {
+  const savedTheme = localStorage.getItem('hh-theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  updateThemeIcon(savedTheme);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('hh-theme', next);
+  updateThemeIcon(next);
+}
+
+function updateThemeIcon(theme) {
+  document.querySelectorAll('.theme-toggle').forEach(btn => {
+    btn.innerHTML = theme === 'dark'
+      ? '<i class="fas fa-sun"></i>'
+      : '<i class="fas fa-moon"></i>';
+    btn.title = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+  });
+}
+
+// ── Navbar ───────────────────────────────────────────────────
+function initNavbar() {
+  const navbar = document.getElementById('navbar');
+  if (!navbar) return;
+
+  // Scroll effect
+  const onScroll = () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Active link
+  const links = navbar.querySelectorAll('.nav-link');
+  const path = window.location.pathname.split('/').pop() || 'index.html';
+  links.forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && (href === path || (path === '' && href === 'index.html'))) {
+      link.classList.add('active');
+    }
+  });
+
+  // Mobile menu
+  const hamburger = document.getElementById('navHamburger');
+  const mobileMenu = document.getElementById('navMobile');
+  if (hamburger && mobileMenu) {
+    hamburger.addEventListener('click', () => {
+      const isOpen = hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open', isOpen);
+    });
+    // Close on link click
+    mobileMenu.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        mobileMenu.classList.remove('open');
+      });
+    });
+    // Close on outside click
+    document.addEventListener('click', e => {
+      if (!navbar.contains(e.target) && !mobileMenu.contains(e.target)) {
+        hamburger.classList.remove('open');
+        mobileMenu.classList.remove('open');
+      }
+    });
+  }
+}
+
+// ── Scroll Reveal Animations ─────────────────────────────────
+function initReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+    obs.observe(el);
+  });
+}
+
+// ── Animated Counters ────────────────────────────────────────
+function animateCounter(el) {
+  const target = parseFloat(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const prefix = el.dataset.prefix || '';
+  const duration = 2000;
+  const start = performance.now();
+
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const value = target * ease;
+
+    if (target >= 1000) {
+      el.textContent = prefix + Math.floor(value).toLocaleString() + suffix;
+    } else if (Number.isInteger(target)) {
+      el.textContent = prefix + Math.floor(value) + suffix;
+    } else {
+      el.textContent = prefix + value.toFixed(1) + suffix;
+    }
+
+    if (progress < 1) requestAnimationFrame(update);
+    else el.textContent = prefix + (Number.isInteger(target) ? target.toLocaleString() : target) + suffix;
+  }
+  requestAnimationFrame(update);
+}
+
+function initCounters() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounter(e.target);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[data-counter]').forEach(el => obs.observe(el));
+}
+
+// ── Progress Bars ────────────────────────────────────────────
+function initProgressBars() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const fill = e.target.querySelector('.progress-fill');
+        if (fill) {
+          const pct = fill.dataset.width || '0';
+          fill.style.width = pct + '%';
+        }
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.progress-bar').forEach(bar => obs.observe(bar));
+}
+
+// ── Ticker ───────────────────────────────────────────────────
+function initTicker() {
+  const track = document.querySelector('.ticker-content');
+  if (!track) return;
+  // Duplicate for seamless loop
+  track.innerHTML += track.innerHTML;
+}
+
+// ── Scroll to Top ─────────────────────────────────────────────
+function initScrollTop() {
+  const btn = document.getElementById('scrollTopBtn');
+  if (!btn) return;
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('visible', window.scrollY > 400);
+  }, { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+}
+
+// ── Toast Notifications ───────────────────────────────────────
+function showToast(message, type = 'info', duration = 3500) {
+  let container = document.getElementById('toastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toastContainer';
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+
+  const icons = { success: 'fa-check-circle', error: 'fa-times-circle', info: 'fa-info-circle' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<i class="fas ${icons[type] || icons.info} toast-icon"></i><span>${message}</span>`;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(40px)';
+    toast.style.transition = 'all .3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
+// ── Amount Selector ───────────────────────────────────────────
+function initAmountSelector() {
+  document.querySelectorAll('.amount-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const customInput = document.getElementById('customAmount');
+      if (customInput) {
+        if (btn.dataset.amount === 'custom') {
+          customInput.style.display = 'block';
+          customInput.focus();
+        } else {
+          customInput.style.display = 'none';
+          customInput.value = btn.dataset.amount || '';
+          updateDonateTotal();
+        }
+      }
+    });
+  });
+}
+
+function updateDonateTotal() {
+  const active = document.querySelector('.amount-btn.active');
+  const totalEl = document.getElementById('donateTotal');
+  if (!totalEl) return;
+  const custom = document.getElementById('customAmount');
+  let amount = 0;
+  if (active && active.dataset.amount !== 'custom') {
+    amount = parseInt(active.dataset.amount) || 0;
+  } else if (custom) {
+    amount = parseInt(custom.value) || 0;
+  }
+  totalEl.textContent = '₹' + amount.toLocaleString();
+}
+
+// ── Payment Method Selector ───────────────────────────────────
+function initPaymentMethods() {
+  document.querySelectorAll('.pay-method').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pay-method').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+}
+
+// ── Role Selector (Login Page) ────────────────────────────────
+function initRoleSelector() {
+  document.querySelectorAll('.role-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.role-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      const roleInput = document.getElementById('selectedRole');
+      if (roleInput) roleInput.value = opt.dataset.role || '';
+    });
+  });
+}
+
+// ── Login/Register Tabs ───────────────────────────────────────
+function initLoginTabs() {
+  document.querySelectorAll('.login-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.login-panel').forEach(p => {
+        p.style.display = p.id === target ? 'block' : 'none';
+      });
+    });
+  });
+}
+
+// ── Form Validation ───────────────────────────────────────────
+function validateField(input) {
+  const errEl = input.parentElement.querySelector('.form-error');
+  const val = input.value.trim();
+  let msg = '';
+
+  if (input.required && !val) {
+    msg = input.dataset.errRequired || 'This field is required.';
+  } else if (input.type === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+    msg = 'Please enter a valid email address.';
+  } else if (input.type === 'tel' && val && !/^[6-9]\d{9}$/.test(val.replace(/\s/g,''))) {
+    msg = 'Enter a valid 10-digit mobile number.';
+  } else if (input.dataset.minlength && val.length < parseInt(input.dataset.minlength)) {
+    msg = `Minimum ${input.dataset.minlength} characters required.`;
+  }
+
+  input.classList.toggle('error', !!msg);
+  if (errEl) { errEl.textContent = msg; errEl.style.display = msg ? 'block' : 'none'; }
+  return !msg;
+}
+
+function initFormValidation() {
+  document.querySelectorAll('.validate-form').forEach(form => {
+    form.querySelectorAll('input, select, textarea').forEach(field => {
+      field.addEventListener('blur', () => validateField(field));
+      field.addEventListener('input', () => {
+        if (field.classList.contains('error')) validateField(field);
+      });
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+      form.querySelectorAll('[required]').forEach(field => {
+        if (!validateField(field)) valid = false;
+      });
+      if (valid) {
+        const submitFn = form.dataset.onsubmit;
+        if (submitFn && window[submitFn]) window[submitFn](form);
+      }
+    });
+  });
+}
+
+// ── Newsletter Form ───────────────────────────────────────────
+function initNewsletter() {
+  const form = document.getElementById('newsletterForm');
+  if (!form) return;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = form.querySelector('input[type="email"]').value;
+    if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showToast('Thank you for subscribing! You\'ll receive our impact updates.', 'success');
+      form.reset();
+    } else {
+      showToast('Please enter a valid email address.', 'error');
+    }
+  });
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.add('open');
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.remove('open');
+}
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+  if (e.target.classList.contains('modal-close')) {
+    e.target.closest('.modal-overlay')?.classList.remove('open');
+  }
+});
+
+// ── Live Chat Stub ────────────────────────────────────────────
+function initLiveChat() {
+  const btn = document.getElementById('liveChatBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    showToast('Live chat is starting... Our support team will be with you shortly.', 'info');
+  });
+}
+
+// ── Emergency donate prompt ───────────────────────────────────
+function initEmergencyBanner() {
+  const banner = document.getElementById('emergencyBanner');
+  if (!banner) return;
+  // Pulse the donate button
+  const cta = banner.querySelector('.btn');
+  if (cta) cta.classList.add('btn-pulse');
+}
+
+// ── Smooth Section Transitions ────────────────────────────────
+function initSmoothLinks() {
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', e => {
+      const id = anchor.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'));
+        const top = target.getBoundingClientRect().top + window.scrollY - navH - 16;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+}
+
+// ── Partners Track Duplicate ──────────────────────────────────
+function initPartnersTrack() {
+  const track = document.querySelector('.partners-track');
+  if (!track) return;
+  track.innerHTML += track.innerHTML;
+}
+
+// ── Init All ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  initNavbar();
+  initReveal();
+  initCounters();
+  initProgressBars();
+  initTicker();
+  initScrollTop();
+  initAmountSelector();
+  initPaymentMethods();
+  initRoleSelector();
+  initLoginTabs();
+  initFormValidation();
+  initNewsletter();
+  initLiveChat();
+  initEmergencyBanner();
+  initSmoothLinks();
+  initPartnersTrack();
+});
+
+// ── Expose globals ─────────────────────────────────────────────
+window.toggleTheme = toggleTheme;
+window.showToast = showToast;
+window.openModal = openModal;
+window.closeModal = closeModal;
